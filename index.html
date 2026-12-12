@@ -1,0 +1,460 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MATEMATIK PRO — Aqlli kalkulator</title>
+<style>
+:root{
+  --bg:#f3f5fa;--panel:#fff;--text:#172033;--muted:#778198;
+  --line:#e7eaf1;--accent:#635bff;--soft:#efefff;
+  --shadow:0 15px 45px rgba(30,40,80,.08);
+}
+body.dark{
+  --bg:#10131d;--panel:#191e2b;--text:#f3f5ff;--muted:#9ba5bb;
+  --line:#2b3243;--accent:#8b83ff;--soft:#292744;
+  --shadow:0 15px 45px rgba(0,0,0,.2);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;transition:.25s}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+  height:76px;padding:0 5%;display:flex;align-items:center;
+  justify-content:space-between;background:var(--panel);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5
+}
+.logo{font-size:21px;font-weight:900;letter-spacing:-1px}
+.logo span{color:var(--accent)}
+.header-right{display:flex;gap:12px;align-items:center}
+.header-btn{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 14px;border-radius:12px}
+main{max-width:1250px;margin:35px auto;padding:0 20px}
+.hero{margin-bottom:28px}
+.hero h1{font-size:clamp(27px,4vw,42px);margin:0 0 9px;letter-spacing:-1.5px}
+.hero p{color:var(--muted);margin:0}
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:25px 0}
+.tab{padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--muted);font-weight:700}
+.tab.active{background:var(--accent);border-color:var(--accent);color:white}
+.layout{display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:24px;box-shadow:var(--shadow)}
+.panel h2{font-size:19px;margin:0 0 20px}
+.display{background:var(--bg);border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:17px;min-height:115px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.expression{width:100%;border:0;outline:0;background:transparent;color:var(--muted);font-size:20px;text-align:right}
+.result{font-size:34px;font-weight:800;text-align:right;overflow-wrap:anywhere;min-height:40px}
+.keys{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.key{border:1px solid var(--line);background:var(--bg);color:var(--text);height:55px;border-radius:13px;font-size:17px;font-weight:700;transition:.15s}
+.key:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.key.operator{background:var(--soft);color:var(--accent)}
+.key.equal{background:var(--accent);color:white;border-color:var(--accent)}
+.key.danger{color:#e05265}
+.key.wide{grid-column:span 2}
+.tools{display:grid;gap:12px}
+.tool-card{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--bg)}
+.tool-card h3{margin:0 0 8px;font-size:15px}
+.tool-card p{color:var(--muted);font-size:13px;line-height:1.5;margin:0}
+.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:11px;background:var(--panel);color:var(--text);outline:none;margin:7px 0}
+.field:focus{border-color:var(--accent)}
+.action{border:0;background:var(--accent);color:white;padding:12px 16px;border-radius:11px;font-weight:800;width:100%;margin-top:7px}
+.answer{margin-top:13px;padding:14px;border-radius:12px;background:var(--soft);color:var(--text);line-height:1.7;overflow-wrap:anywhere}
+.hidden{display:none!important}
+.history-list{display:grid;gap:9px;max-height:350px;overflow:auto}
+.history-item{padding:13px;border:1px solid var(--line);border-radius:12px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.history-item small{display:block;color:var(--muted);margin-bottom:5px}
+.history-item strong{overflow-wrap:anywhere}
+.history-item button{border:0;background:var(--soft);color:var(--accent);padding:8px 10px;border-radius:9px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px}
+footer{text-align:center;padding:35px 15px;color:var(--muted);font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+@media(max-width:500px){
+  header{padding:0 15px}.logo{font-size:17px}.header-btn{padding:9px}
+  main{padding:0 12px;margin-top:25px}.panel{padding:15px}
+  .keys{gap:6px}.key{height:48px;font-size:15px}
+  .result{font-size:27px}.tab{padding:10px 12px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MATEMATIK <span>PRO.</span></div>
+  <div class="header-right">
+    <button class="header-btn" id="themeBtn" title="Kun/tun rejimi">☾</button>
+    <button class="header-btn" id="historyBtn">◷ Tarix</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>Matematikani oson <span style="color:var(--accent)">hisoblang.</span></h1>
+    <p>Hisoblang, tenglamalarni yeching va matematik bilimlaringizdan foydalaning.</p>
+  </section>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="calc">Kalkulator</button>
+    <button class="tab" data-tab="algebra">Algebra</button>
+    <button class="tab" data-tab="history">Hisoblash tarixi</button>
+  </nav>
+
+  <section id="calc" class="layout">
+    <div class="panel">
+      <h2>Ilmiy kalkulator</h2>
+      <div class="display">
+        <input id="expression" class="expression" placeholder="Matematik ifodani kiriting..." autocomplete="off">
+        <div class="result" id="result">0</div>
+      </div>
+      <div class="keys" id="keys">
+        <button class="key danger" data-action="clear">AC</button>
+        <button class="key" data-value="(">(</button>
+        <button class="key" data-value=")">)</button>
+        <button class="key" data-action="back">⌫</button>
+        <button class="key operator" data-value="/">÷</button>
+
+        <button class="key" data-value="sin(">sin</button>
+        <button class="key" data-value="cos(">cos</button>
+        <button class="key" data-value="tan(">tan</button>
+        <button class="key" data-value="sqrt(">√</button>
+        <button class="key operator" data-value="*">×</button>
+
+        <button class="key" data-value="7">7</button>
+        <button class="key" data-value="8">8</button>
+        <button class="key" data-value="9">9</button>
+        <button class="key" data-value="^">xʸ</button>
+        <button class="key operator" data-value="-">−</button>
+
+        <button class="key" data-value="4">4</button>
+        <button class="key" data-value="5">5</button>
+        <button class="key" data-value="6">6</button>
+        <button class="key" data-value="log(">log</button>
+        <button class="key operator" data-value="+">+</button>
+
+        <button class="key" data-value="1">1</button>
+        <button class="key" data-value="2">2</button>
+        <button class="key" data-value="3">3</button>
+        <button class="key" data-value="pi">π</button>
+        <button class="key" data-value="e">e</button>
+
+        <button class="key" data-value="0">0</button>
+        <button class="key" data-value=".">.</button>
+        <button class="key" data-value="abs(">abs</button>
+        <button class="key" data-value="!">!</button>
+        <button class="key equal" data-action="calculate">=</button>
+      </div>
+      <p style="color:var(--muted);font-size:12px;margin:15px 0 0">Trigonometrik funksiyalar graduslarda hisoblanadi. Klaviaturadan ham foydalanishingiz mumkin.</p>
+    </div>
+
+    <aside class="panel">
+      <h2>Matematik vositalar</h2>
+      <div class="tools">
+        <div class="tool-card">
+          <h3>📐 Kvadrat ildiz</h3>
+          <p>Sonning kvadrat ildizini hisoblash.</p>
+          <input class="field" id="sqrtInput" type="number" placeholder="Masalan: 144">
+          <button class="action" onclick="quickSqrt()">Hisoblash</button>
+          <div class="answer hidden" id="sqrtAnswer"></div>
+        </div>
+        <div class="tool-card">
+          <h3>🔢 Foiz hisoblagich</h3>
+          <p>Berilgan sonning foizini topish.</p>
+          <input class="field" id="percentNumber" type="number" placeholder="Son">
+          <input class="field" id="percentValue" type="number" placeholder="Foiz (%)">
+          <button class="action" onclick="quickPercent()">Foizni hisoblash</button>
+          <div class="answer hidden" id="percentAnswer"></div>
+        </div>
+        <div class="tool-card">
+          <h3>🧮 Faktorial</h3>
+          <p>Masalan: 5! = 120</p>
+          <input class="field" id="factInput" type="number" placeholder="Butun son">
+          <button class="action" onclick="quickFact()">Hisoblash</button>
+          <div class="answer hidden" id="factAnswer"></div>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <section id="algebra" class="panel hidden">
+    <h2>Algebraik tenglamalar yechuvchisi</h2>
+    <p style="color:var(--muted);line-height:1.6">Chiziqli va kvadrat tenglamalarni yeching. Masalan: 2x+5=15 yoki x^2-5x+6=0.</p>
+    <label for="equation">Tenglamani kiriting</label>
+    <input id="equation" class="field" placeholder="Masalan: 2x + 5 = 15">
+    <button class="action" onclick="solveEquation()">Tenglamani yechish</button>
+    <div id="algebraAnswer" class="answer hidden"></div>
+    <div class="tool-card" style="margin-top:20px">
+      <h3>Misollar</h3>
+      <p style="margin-bottom:12px">Quyidagi misollardan birini tanlab ko‘rishingiz mumkin.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px">
+        <button class="header-btn example" data-equation="2x+5=15">2x + 5 = 15</button>
+        <button class="header-btn example" data-equation="3x-9=0">3x − 9 = 0</button>
+        <button class="header-btn example" data-equation="x^2-5x+6=0">x² − 5x + 6 = 0</button>
+        <button class="header-btn example" data-equation="x^2-4=0">x² − 4 = 0</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="history" class="panel hidden">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h2>Hisoblash tarixi</h2>
+      <button class="header-btn" id="clearHistory">Tarixni tozalash</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+  </section>
+</main>
+
+<footer>MATEMATIK PRO © 2026 — Aqlli matematik yordamchi</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+const expression = $('expression');
+const result = $('result');
+let history = JSON.parse(localStorage.getItem('mathProHistory') || '[]');
+
+function safeEvaluate(input){
+  let s = input.replace(/\s/g,'').replace(/π/g,'pi').toLowerCase();
+  if(!s) throw Error('Ifoda kiriting.');
+
+  // Faqat ruxsat etilgan matematik belgilar va funksiyalar.
+  if(!/^[0-9a-z.+\-*/^()%!,]+$/.test(s)) throw Error('Ifodada noto‘g‘ri belgi bor.');
+  const tokens = s.match(/(?:\d+(?:\.\d*)?|\.\d+)|[a-z]+|[()+\-*/^!,%]/g);
+  if(!tokens || tokens.join('') !== s) throw Error('Ifodani tekshiring.');
+
+  let pos = 0;
+  const peek = () => tokens[pos];
+  const take = () => tokens[pos++];
+
+  function primary(){
+    let t = take();
+    if(t === undefined) throw Error('Ifoda tugallanmagan.');
+    if(t === '+') return unary();
+    if(t === '-') return -unary();
+    if(t === '('){
+      let v = add();
+      if(take() !== ')') throw Error('Qavs yopilmagan.');
+      return v;
+    }
+    if(/^\d/.test(t) || /^\.\d/.test(t)) return Number(t);
+    if(t === 'pi') return Math.PI;
+    if(t === 'e') return Math.E;
+
+    if(['sin','cos','tan','sqrt','log','ln','abs','floor','ceil','round'].includes(t)){
+      if(take() !== '(') throw Error(t + ' funksiyasi uchun qavs kerak.');
+      let v = add();
+      if(take() !== ')') throw Error('Funksiya qavsi yopilmagan.');
+      if(t==='sin') return Math.sin(v*Math.PI/180);
+      if(t==='cos') return Math.cos(v*Math.PI/180);
+      if(t==='tan') return Math.tan(v*Math.PI/180);
+      if(t==='sqrt') return Math.sqrt(v);
+      if(t==='log') return Math.log10(v);
+      if(t==='ln') return Math.log(v);
+      if(t==='abs') return Math.abs(v);
+      if(t==='floor') return Math.floor(v);
+      if(t==='ceil') return Math.ceil(v);
+      if(t==='round') return Math.round(v);
+    }
+    throw Error('Noma’lum qiymat: ' + t);
+  }
+  function unary(){return primary();}
+  function power(){
+    let v = unary();
+    if(peek()==='^'){take();v=Math.pow(v,power());}
+    return v;
+  }
+  function factorial(n){
+    if(n<0 || !Number.isInteger(n) || n>170) throw Error('Faktorial uchun 0 dan 170 gacha butun son kiriting.');
+    let r=1;for(let i=2;i<=n;i++)r*=i;return r;
+  }
+  function post(){
+    let v=power();
+    while(peek()==='!' || peek()==='%'){
+      let op=take();
+      v=op==='!'?factorial(v):v/100;
+    }
+    return v;
+  }
+  function mul(){
+    let v=post();
+    while(peek()==='*'||peek()==='/'){
+      let op=take(), b=post();
+      v=op==='*'?v*b:v/b;
+    }
+    return v;
+  }
+  function add(){
+    let v=mul();
+    while(peek()==='+'||peek()==='-'){
+      let op=take(), b=mul();
+      v=op==='+'?v+b:v-b;
+    }
+    return v;
+  }
+  let answer=add();
+  if(pos!==tokens.length) throw Error('Ifodaning qolgan qismini tekshiring.');
+  if(!Number.isFinite(answer)) throw Error('Bu amal uchun haqiqiy natija mavjud emas.');
+  return answer;
+}
+
+function format(n){
+  if(Object.is(n,-0)) n=0;
+  return Number(n.toPrecision(12)).toString();
+}
+function calculate(){
+  try{
+    const input=expression.value;
+    const answer=safeEvaluate(input);
+    result.textContent=format(answer);
+    addHistory(input,format(answer));
+  }catch(e){result.textContent=e.message;}
+}
+function addHistory(input,answer){
+  if(!input.trim())return;
+  history.unshift({input,answer});
+  history=history.slice(0,60);
+  localStorage.setItem('mathProHistory',JSON.stringify(history));
+  renderHistory();
+}
+$('keys').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.value){
+    const start=expression.selectionStart ?? expression.value.length;
+    const end=expression.selectionEnd ?? expression.value.length;
+    expression.setRangeText(b.dataset.value,start,end,'end');
+    expression.focus();
+  }
+  if(b.dataset.action==='clear'){expression.value='';result.textContent='0';}
+  if(b.dataset.action==='back'){
+    const start=expression.selectionStart ?? expression.value.length;
+    const end=expression.selectionEnd ?? expression.value.length;
+    if(start===end && start>0)expression.setRangeText('',start-1,start,'end');
+    else expression.setRangeText('',start,end,'end');
+    expression.focus();
+  }
+  if(b.dataset.action==='calculate')calculate();
+});
+expression.addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();calculate();}
+  if(e.key==='Escape'){expression.value='';result.textContent='0';}
+});
+
+function quickSqrt(){
+  const n=Number($('sqrtInput').value),out=$('sqrtAnswer');
+  if($('sqrtInput').value===''||n<0){out.textContent='Musbat son kiriting.';out.classList.remove('hidden');return;}
+  out.textContent='√'+n+' = '+format(Math.sqrt(n));out.classList.remove('hidden');
+  addHistory('√'+n,format(Math.sqrt(n)));
+}
+function quickPercent(){
+  const n=Number($('percentNumber').value),p=Number($('percentValue').value),out=$('percentAnswer');
+  if($('percentNumber').value===''||$('percentValue').value===''){out.textContent='Ikkala qiymatni ham kiriting.';out.classList.remove('hidden');return;}
+  const v=n*p/100;out.textContent=p+'% × '+n+' = '+format(v);out.classList.remove('hidden');
+  addHistory(p+'% of '+n,format(v));
+}
+function quickFact(){
+  const n=Number($('factInput').value),out=$('factAnswer');
+  if($('factInput').value===''||!Number.isInteger(n)||n<0||n>170){out.textContent='0 dan 170 gacha butun son kiriting.';out.classList.remove('hidden');return;}
+  let v=1;for(let i=2;i<=n;i++)v*=i;
+  out.textContent=n+'! = '+v;out.classList.remove('hidden');addHistory(n+'!',String(v));
+}
+
+// Algebra: x qatnashgan chiziqli va kvadrat tenglamalar.
+function polynomialValue(side,x){
+  const s=side.replace(/\s/g,'').replace(/−/g,'-').replace(/×/g,'*');
+  if(!/^[0-9xX.+\-*/^()]+$/.test(s))throw Error('Faqat x, sonlar va + − × ÷ ^ amallaridan foydalaning.');
+  const tokens=s.match(/(?:\d+(?:\.\d*)?|\.\d+)|x|[()+\-*/^]/gi);
+  if(!tokens||tokens.join('').toLowerCase()!==s.toLowerCase())throw Error('Tenglama formatini tekshiring.');
+  let i=0;
+  function primary(){
+    let t=tokens[i++];
+    if(t===undefined)throw Error('Ifoda tugallanmagan.');
+    if(t==='+')return unary();
+    if(t==='-')return -unary();
+    if(t==='('){let v=add();if(tokens[i++]!==')')throw Error('Qavs yopilmagan.');return v;}
+    if(t.toLowerCase()==='x')return x;
+    return Number(t);
+  }
+  function unary(){return primary();}
+  function power(){let v=unary();if(tokens[i]==='^'){i++;v=Math.pow(v,power());}return v;}
+  function mul(){let v=power();while(tokens[i]==='*'||tokens[i]==='/'){let op=tokens[i++],b=power();v=op==='*'?v*b:v/b;}return v;}
+  function add(){let v=mul();while(tokens[i]==='+'||tokens[i]==='-'){let op=tokens[i++],b=mul();v=op==='+'?v+b:v-b;}return v;}
+  const v=add();if(i!==tokens.length||!Number.isFinite(v))throw Error('Tenglama ifodasini tekshiring.');return v;
+}
+function solveEquation(){
+  const raw=$('equation').value.replace(/−/g,'-');
+  const out=$('algebraAnswer');out.classList.remove('hidden');
+  try{
+    const parts=raw.split('=');
+    if(parts.length!==2||!parts[0].trim()||!parts[1].trim())throw Error('Tenglamada bitta = belgisi bo‘lishi kerak.');
+    const f=x=>polynomialValue(parts[0],x)-polynomialValue(parts[1],x);
+    const c=f(0),p=f(1),m=f(-1);
+    const a=(p+m-2*c)/2;
+    const b=(p-m)/2;
+    const eps=1e-9;
+    let html='<b>Yechish:</b><br>';
+
+    if(Math.abs(a)<eps){
+      if(Math.abs(b)<eps){
+        html+=Math.abs(c)<eps?'Bu tenglama barcha haqiqiy sonlar uchun to‘g‘ri.':'Tenglamaning yechimi mavjud emas.';
+      }else{
+        const x=-c/b;
+        html+=`bx + c = 0<br>x = −c / b<br><b>x = ${format(x)}</b>`;
+      }
+    }else{
+      const D=b*b-4*a*c;
+      html+=`a = ${format(a)}, b = ${format(b)}, c = ${format(c)}<br>`;
+      html+=`Diskriminant: D = b² − 4ac = ${format(D)}<br>`;
+      if(D>eps){
+        const x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);
+        html+=`D > 0, ikkita yechim mavjud.<br><b>x₁ = ${format(x1)}</b><br><b>x₂ = ${format(x2)}</b>`;
+      }else if(Math.abs(D)<=eps){
+        html+=`D = 0, bitta yechim mavjud.<br><b>x = ${format(-b/(2*a))}</b>`;
+      }else{
+        html+='D < 0, haqiqiy sonlarda yechim mavjud emas.';
+      }
+    }
+    out.innerHTML=html;
+    addHistory(raw,'Algebra yechimi');
+  }catch(e){out.textContent='Xatolik: '+e.message;}
+}
+$('equation').addEventListener('keydown',e=>{if(e.key==='Enter')solveEquation();});
+document.querySelectorAll('.example').forEach(b=>b.addEventListener('click',()=>{
+  $('equation').value=b.dataset.equation;solveEquation();
+}));
+
+function renderHistory(){
+  const list=$('historyList');
+  if(!history.length){list.innerHTML='<div class="empty">Hozircha hisoblashlar mavjud emas.</div>';return;}
+  list.innerHTML='';
+  history.forEach(item=>{
+    const row=document.createElement('div');row.className='history-item';
+    const info=document.createElement('div');
+    const small=document.createElement('small');small.textContent=item.input;
+    const strong=document.createElement('strong');strong.textContent='= '+item.answer;
+    info.append(small,strong);
+    const copy=document.createElement('button');copy.textContent='Nusxalash';
+    copy.addEventListener('click',()=>copyText(item.answer,copy));
+    row.append(info,copy);list.append(row);
+  });
+}
+async function copyText(value,button){
+  try{await navigator.clipboard.writeText(value);button.textContent='Nusxalandi ✓';}
+  catch(e){button.textContent='Nusxalab bo‘lmadi';}
+  setTimeout(()=>button.textContent='Nusxalash',1300);
+}
+$('clearHistory').addEventListener('click',()=>{
+  history=[];localStorage.removeItem('mathProHistory');renderHistory();
+});
+$('historyBtn').addEventListener('click',()=>showTab('history'));
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function showTab(name){
+  ['calc','algebra','history'].forEach(id=>$(id).classList.toggle('hidden',id!==name));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));
+}
+$('themeBtn').addEventListener('click',()=>{
+  document.body.classList.toggle('dark');
+  const dark=document.body.classList.contains('dark');
+  $('themeBtn').textContent=dark?'☀':'☾';
+  localStorage.setItem('mathProDark',dark?'1':'0');
+});
+if(localStorage.getItem('mathProDark')==='1'){
+  document.body.classList.add('dark');$('themeBtn').textContent='☀';
+}
+renderHistory();
+</script>
+</body>
+</html>
